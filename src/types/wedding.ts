@@ -1,0 +1,72 @@
+export type MealType = 'breakfast' | 'lunch' | 'snacks' | 'dinner';
+
+export type FoodCategory = 'breakfast' | 'lunch' | 'snack' | 'dinner' | 'sweet';
+
+export interface FoodItem {
+  id: string;
+  name: string;
+  costPerPlate: number;
+  category: FoodCategory;
+  isCustom?: boolean;
+}
+
+export interface SelectedFoodItem extends FoodItem {
+  quantity: number;
+}
+
+export interface Meal {
+  id: string;
+  type: MealType;
+  guestCount: number;
+  selectedItems: SelectedFoodItem[];
+}
+
+export interface WeddingDay {
+  id: string;
+  name: string;
+  date?: string;
+  meals: Meal[];
+}
+
+export interface ExtraCharges {
+  gas: number;
+  staff: number;
+  wastageType: 'percentage' | 'fixed';
+  wastageValue: number;
+}
+
+export interface BudgetState {
+  days: WeddingDay[];
+  budgetLimit: number;
+  extraCharges: ExtraCharges;
+}
+
+export interface MealCost {
+  mealId: string;
+  mealType: MealType;
+  itemsCost: number;
+  guestCount: number;
+  totalCost: number;
+}
+
+export interface DayCost {
+  dayId: string;
+  dayName: string;
+  meals: MealCost[];
+  totalCost: number;
+  totalPlates: number;
+}
+
+export interface CostBreakdown {
+  days: DayCost[];
+  subtotal: number;
+  extraCharges: {
+    gas: number;
+    staff: number;
+    wastage: number;
+  };
+  grandTotal: number;
+  totalPlates: number;
+  isOverBudget: boolean;
+  budgetRemaining: number;
+}

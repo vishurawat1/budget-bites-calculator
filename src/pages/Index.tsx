@@ -1,12 +1,118 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import Header from '@/components/Header';
+import BudgetOverview from '@/components/BudgetOverview';
+import DayCard from '@/components/DayCard';
+import ExtraCharges from '@/components/ExtraCharges';
+import Summary from '@/components/Summary';
+import { useBudgetCalculator } from '@/hooks/useBudgetCalculator';
 
 const Index = () => {
+  const {
+    state,
+    customFoodItems,
+    costBreakdown,
+    addDay,
+    removeDay,
+    updateDayName,
+    updateGuestCount,
+    toggleFoodItem,
+    updateItemPrice,
+    addCustomFoodItem,
+    updateBudgetLimit,
+    updateExtraCharges,
+    getOverspendingMeals,
+  } = useBudgetCalculator();
+
+  const overspendingMeals = getOverspendingMeals();
+  const overspendingMealIds = overspendingMeals.map(m => m.meal.mealId);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <Header />
+      <BudgetOverview
+        breakdown={costBreakdown}
+        budgetLimit={state.budgetLimit}
+        onBudgetChange={updateBudgetLimit}
+      />
+
+      <main className="container py-6 space-y-6">
+        {/* Budget Warning */}
+        {costBreakdown.isOverBudget && (
+          <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-lg animate-fade-in">
+            <p className="text-sm font-medium text-destructive flex items-center gap-2">
+              ⚠️ Budget exceeded! Top spending meals:
+            </p>
+            <ul className="mt-2 space-y-1">
+              {overspendingMeals.map((m) => (
+                <li key={m.meal.mealId} className="text-sm text-muted-foreground">
+                  • {m.dayName} - {m.meal.mealType.charAt(0).toUpperCase() + m.meal.mealType.slice(1)}: 
+                  ₹{m.meal.totalCost.toLocaleString()}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Days */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-display font-semibold">Wedding Days</h2>
+            <Button onClick={addDay} variant="accent" className="gap-2">
+              <Plus className="h-4 w-4" />
+              Add Day
+            </Button>
+          </div>
+
+          <div className="space-y-6">
+            {state.days.map((day, index) => {
+              const dayCost = costBreakdown.days.find(d => d.dayId === day.id);
+              return (
+                <DayCard
+                  key={day.id}
+                  day={day}
+                  dayIndex={index}
+                  mealCosts={dayCost?.meals || []}
+                  totalCost={dayCost?.totalCost || 0}
+                  customItems={customFoodItems}
+                  overspendingMealIds={overspendingMealIds}
+                  onRemove={() => removeDay(day.id)}
+                  onUpdateName={(name) => updateDayName(day.id, name)}
+                  onUpdateGuestCount={(mealId, count) => updateGuestCount(day.id, mealId, count)}
+                  onToggleItem={(mealId, item) => toggleFoodItem(day.id, mealId, item)}
+                  onUpdateItemPrice={(mealId, itemId, price) => updateItemPrice(day.id, mealId, itemId, price)}
+                  onAddCustomItem={addCustomFoodItem}
+                />
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Extra Charges */}
+        <section>
+          <ExtraCharges
+            charges={state.extraCharges}
+            onUpdate={updateExtraCharges}
+          />
+        </section>
+
+        {/* Summary */}
+        <section>
+          <Summary
+            breakdown={costBreakdown}
+            budgetLimit={state.budgetLimit}
+          />
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="py-8 border-t bg-card/50">
+        <div className="container text-center">
+          <p className="text-sm text-muted-foreground font-body">
+            Made with ❤️ for your special day
+          </p>
+        </div>
+      </footer>
     </div>
   );
 };
