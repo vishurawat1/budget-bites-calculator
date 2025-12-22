@@ -21,7 +21,7 @@ const BudgetOverview = ({ breakdown, budgetLimit, onBudgetChange }: BudgetOvervi
   const progressPercentage = Math.min((breakdown.grandTotal / budgetLimit) * 100, 100);
 
   return (
-    <div className="md:sticky top-20 z-40 -mx-4 px-4 py-4 bg-background/80 backdrop-blur-md border-b">
+    <div className="md:sticky top-16 z-40 -mx-4 px-4 py-4 bg-background/80 backdrop-blur-md border-b">
       <div className="container">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {/* Grand Total */}

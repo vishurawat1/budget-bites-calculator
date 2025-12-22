@@ -9,17 +9,9 @@ import { cn } from '@/lib/utils';
 
 interface SweetsSectionProps {
     sweets: SweetsState;
-    customItems: FoodItem[];
-    itemNameOverrides: Record<string, string>;
     sweetsCost: number;
-    onUpdateGuestCount: (count: number) => void;
-    onToggleItem: (item: FoodItem) => void;
-    onUpdateItemPrice: (itemId: string, price: number) => void;
-    onUpdateItemName: (itemId: string, name: string) => void;
-    onAddCustomItem: (item: Omit<FoodItem, 'id' | 'isCustom'>) => FoodItem;
-    onDeleteCustomItem: (itemId: string) => void;
-    onHideDefaultItem: (itemId: string) => void;
-    hiddenDefaultItemIds: string[];
+    onAddKgSweet: (name: string, costPerKg: number, weightKg: number) => void;
+    onRemoveKgSweet: (id: string) => void;
 }
 
 const formatCurrency = (amount: number) => {
@@ -32,21 +24,11 @@ const formatCurrency = (amount: number) => {
 
 const SweetsSection = ({
     sweets,
-    customItems,
-    itemNameOverrides,
     sweetsCost,
-    onUpdateGuestCount,
-    onToggleItem,
-    onUpdateItemPrice,
-    onUpdateItemName,
-    onAddCustomItem,
-    onDeleteCustomItem,
-    onHideDefaultItem,
-    hiddenDefaultItemIds,
+    onAddKgSweet,
+    onRemoveKgSweet,
 }: SweetsSectionProps) => {
     const [isExpanded, setIsExpanded] = useState(true);
-
-    const totalPerPlate = sweets.selectedItems.reduce((sum, item) => sum + item.costPerPlate, 0);
 
     return (
         <Card className="animate-slide-up overflow-hidden border-primary/20">
@@ -59,7 +41,7 @@ const SweetsSection = ({
                         <div>
                             <CardTitle className="text-lg">Sweets & Desserts</CardTitle>
                             <p className="text-sm text-muted-foreground font-body">
-                                {sweets.selectedItems.length} items • {sweets.guestCount} guests
+                                {sweets.kgSweets.length} items
                             </p>
                         </div>
                     </div>
@@ -85,54 +67,85 @@ const SweetsSection = ({
 
             {isExpanded && (
                 <CardContent className="p-4 space-y-4 animate-fade-in">
-                    {/* Guest Count */}
-                    <div className="flex items-center gap-3 p-4 bg-muted/50 rounded-lg">
-                        <Users className="h-5 w-5 text-primary" />
-                        <label className="text-sm font-medium font-body">Number of Guests</label>
-                        <Input
-                            type="number"
-                            value={sweets.guestCount}
-                            onChange={(e) => onUpdateGuestCount(Number(e.target.value))}
-                            className="w-24 ml-auto"
-                            min={1}
-                        />
-                    </div>
+                    {/* Sweets by Kg Section */}
+                    <div className="pt-4">
+                        <h4 className="text-sm font-medium mb-3 font-body">Sweets by Kg</h4>
 
-                    {/* Food Items */}
-                    <div>
-                        <FoodItemSelector
-                            mealType="sweets"
-                            selectedItems={sweets.selectedItems}
-                            customItems={customItems}
-                            itemNameOverrides={itemNameOverrides}
-                            onToggleItem={onToggleItem}
-                            onUpdatePrice={onUpdateItemPrice}
-                            onUpdateName={onUpdateItemName}
-                            onAddCustomItem={onAddCustomItem}
-                            onDeleteCustomItem={onDeleteCustomItem}
-                            onHideDefaultItem={onHideDefaultItem}
-                            hiddenDefaultItemIds={hiddenDefaultItemIds}
-                        />
-                    </div>
+                        {/* Add New Kg Sweet */}
+                        <div className="grid grid-cols-12 gap-2 mb-4">
+                            <div className="col-span-5">
+                                <Input
+                                    placeholder="Item Name"
+                                    id="new-kg-name"
+                                />
+                            </div>
+                            <div className="col-span-3">
+                                <Input
+                                    type="number"
+                                    placeholder="Rate/Kg"
+                                    id="new-kg-rate"
+                                />
+                            </div>
+                            <div className="col-span-2">
+                                <Input
+                                    type="number"
+                                    placeholder="Kg"
+                                    id="new-kg-weight"
+                                />
+                            </div>
+                            <div className="col-span-2">
+                                <Button
+                                    className="w-full"
+                                    onClick={() => {
+                                        const nameInput = document.getElementById('new-kg-name') as HTMLInputElement;
+                                        const rateInput = document.getElementById('new-kg-rate') as HTMLInputElement;
+                                        const weightInput = document.getElementById('new-kg-weight') as HTMLInputElement;
 
-                    {/* Selected Items Summary */}
-                    {sweets.selectedItems.length > 0 && (
-                        <div className="p-4 bg-secondary/30 rounded-lg">
-                            <h4 className="text-sm font-medium mb-2 font-body">Selected Sweets</h4>
-                            <div className="space-y-1">
-                                {sweets.selectedItems.map((item) => (
-                                    <div key={item.id} className="flex justify-between text-sm">
-                                        <span className="text-muted-foreground">{itemNameOverrides[item.id] || item.name}</span>
-                                        <span className="font-medium">{formatCurrency(item.costPerPlate)}</span>
-                                    </div>
-                                ))}
-                                <div className="flex justify-between text-sm font-bold pt-2 border-t border-border mt-2">
-                                    <span>Total per plate</span>
-                                    <span>{formatCurrency(totalPerPlate)}</span>
-                                </div>
+                                        if (nameInput.value && rateInput.value && weightInput.value) {
+                                            onAddKgSweet(nameInput.value, Number(rateInput.value), Number(weightInput.value));
+                                            nameInput.value = '';
+                                            rateInput.value = '';
+                                            weightInput.value = '';
+                                        }
+                                    }}
+                                >
+                                    Add
+                                </Button>
                             </div>
                         </div>
-                    )}
+
+                        {/* List of Kg Sweets */}
+                        {sweets.kgSweets && sweets.kgSweets.length > 0 && (
+                            <div className="space-y-2">
+                                {sweets.kgSweets.map((item) => (
+                                    <div key={item.id} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg text-sm">
+                                        <div className="flex-1 font-medium">{item.name}</div>
+                                        <div className="flex items-center gap-4 text-muted-foreground">
+                                            <span>{item.weightKg} kg × {formatCurrency(item.costPerKg)}</span>
+                                            <span className="font-bold text-foreground w-20 text-right">
+                                                {formatCurrency(item.weightKg * item.costPerKg)}
+                                            </span>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-6 w-6 text-destructive hover:text-destructive"
+                                                onClick={() => onRemoveKgSweet(item.id)}
+                                            >
+                                                <span className="sr-only">Delete</span>
+                                                ×
+                                            </Button>
+                                        </div>
+                                    </div>
+                                ))}
+                                <div className="flex justify-between text-sm font-bold pt-2 px-3">
+                                    <span>Total (By Kg)</span>
+                                    <span>
+                                        {formatCurrency(sweets.kgSweets.reduce((sum, item) => sum + (item.costPerKg * item.weightKg), 0))}
+                                    </span>
+                                </div>
+                            </div>
+                        )}
+                    </div>
                 </CardContent>
             )}
         </Card>

@@ -1,6 +1,6 @@
 export type MealType = 'breakfast' | 'lunch' | 'snacks' | 'dinner' | 'sweets';
 
-export type FoodCategory = 'breakfast' | 'lunch' | 'snack' | 'dinner' | 'sweet';
+export type FoodCategory = 'breakfast' | 'lunch' | 'snack' | 'dinner' | 'sweet' | 'starter';
 
 export interface FoodItem {
   id: string;
@@ -48,9 +48,17 @@ export interface VenueExpense {
   amount: number;
 }
 
+export interface KgSweetItem {
+  id: string;
+  name: string;
+  costPerKg: number;
+  weightKg: number;
+}
+
 export interface SweetsState {
   guestCount: number;
   selectedItems: SelectedFoodItem[];
+  kgSweets: KgSweetItem[];
 }
 
 export interface BudgetState {

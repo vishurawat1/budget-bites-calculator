@@ -9,11 +9,11 @@ const Header = () => {
             <Heart className="h-5 w-5 text-primary-foreground" />
           </div>
           <div>
-            <h1 className="font-display text-xl font-semibold text-foreground">
-              Wedding Budget
+            <h1 className="font-display text-3xl font-bold text-foreground tracking-tight">
+              KS Farms
             </h1>
-            <p className="text-xs text-muted-foreground font-body">
-              Food Planner & Calculator
+            <p className="text-lg text-muted-foreground font-body font-medium">
+              Expenditure calculator
             </p>
           </div>
         </div>

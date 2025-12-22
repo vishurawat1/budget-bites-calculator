@@ -35,6 +35,16 @@ export const defaultFoodItems: FoodItem[] = [
   { id: 's7', name: 'Chaat', costPerPlate: 45, category: 'snack' },
   { id: 's8', name: 'Tea/Coffee', costPerPlate: 15, category: 'snack' },
 
+  // Starter Items
+  { id: 'st1', name: 'Paneer Tikka', costPerPlate: 120, category: 'starter' },
+  { id: 'st2', name: 'Hara Bhara Kabab', costPerPlate: 100, category: 'starter' },
+  { id: 'st3', name: 'Veg Manchurian', costPerPlate: 90, category: 'starter' },
+  { id: 'st4', name: 'Spring Roll', costPerPlate: 80, category: 'starter' },
+  { id: 'st5', name: 'Tomato Soup', costPerPlate: 60, category: 'starter' },
+  { id: 'st6', name: 'Manchow Soup', costPerPlate: 70, category: 'starter' },
+  { id: 'st7', name: 'Crispy Corn', costPerPlate: 85, category: 'starter' },
+  { id: 'st8', name: 'Chilli Paneer', costPerPlate: 110, category: 'starter' },
+
   // Dinner Items
   { id: 'd1', name: 'Dal Makhani', costPerPlate: 60, category: 'dinner' },
   { id: 'd2', name: 'Shahi Paneer', costPerPlate: 90, category: 'dinner' },
@@ -61,10 +71,17 @@ export const getMealFoodItems = (mealType: string): FoodItem[] => {
     breakfast: ['breakfast', 'sweet'],
     lunch: ['lunch', 'sweet'],
     snacks: ['snack', 'sweet'],
-    dinner: ['dinner', 'sweet'],
+    dinner: ['starter', 'dinner', 'sweet'],
     sweets: ['sweet'],
   };
 
   const categories = categoryMap[mealType] || [];
-  return defaultFoodItems.filter(item => categories.includes(item.category));
+  const items = defaultFoodItems.filter(item => categories.includes(item.category));
+
+  // Sort items based on the order of categories in categoryMap
+  return items.sort((a, b) => {
+    const indexA = categories.indexOf(a.category);
+    const indexB = categories.indexOf(b.category);
+    return indexA - indexB;
+  });
 };

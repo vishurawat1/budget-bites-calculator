@@ -38,6 +38,8 @@ const Index = () => {
     updateSweetsGuestCount,
     toggleSweetItem,
     updateSweetItemPrice,
+    addKgSweet,
+    removeKgSweet,
   } = useBudgetCalculator();
 
   const overspendingMeals = getOverspendingMeals();
@@ -69,6 +71,16 @@ const Index = () => {
             </ul>
           </div>
         )}
+
+        {/* Sweets Section */}
+        <section>
+          <SweetsSection
+            sweets={state.sweets}
+            sweetsCost={costBreakdown.sweetsCost}
+            onAddKgSweet={addKgSweet}
+            onRemoveKgSweet={removeKgSweet}
+          />
+        </section>
 
         {/* Days */}
         <section className="space-y-4">
@@ -109,23 +121,6 @@ const Index = () => {
           </div>
         </section>
 
-        {/* Sweets Section */}
-        <section>
-          <SweetsSection
-            sweets={state.sweets}
-            customItems={customFoodItems}
-            itemNameOverrides={itemNameOverrides}
-            sweetsCost={costBreakdown.sweetsCost}
-            onUpdateGuestCount={updateSweetsGuestCount}
-            onToggleItem={toggleSweetItem}
-            onUpdateItemPrice={updateSweetItemPrice}
-            onUpdateItemName={updateItemName}
-            onAddCustomItem={addCustomFoodItem}
-            onDeleteCustomItem={deleteCustomFoodItem}
-            onHideDefaultItem={hideDefaultItem}
-            hiddenDefaultItemIds={hiddenDefaultItemIds}
-          />
-        </section>
 
         {/* Extra Charges */}
         <section>

@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import { BudgetState, WeddingDay, Meal, FoodItem, SelectedFoodItem, ExtraCharges, CostBreakdown, MealType, VenueExpense, CustomExtraCharge } from '@/types/wedding';
+import { BudgetState, WeddingDay, Meal, FoodItem, SelectedFoodItem, ExtraCharges, CostBreakdown, MealType, VenueExpense, CustomExtraCharge, KgSweetItem } from '@/types/wedding';
 
 const generateId = () => Math.random().toString(36).substring(2, 9);
 
@@ -66,6 +66,7 @@ const initialState: BudgetState = {
   sweets: {
     guestCount: 100,
     selectedItems: [],
+    kgSweets: [],
   },
   hiddenDefaultItemIds: [],
 };
@@ -319,6 +320,45 @@ export const useBudgetCalculator = () => {
     }));
   }, []);
 
+  // Kg Sweets operations
+  const addKgSweet = useCallback((name: string, costPerKg: number, weightKg: number) => {
+    const newItem: KgSweetItem = {
+      id: generateId(),
+      name,
+      costPerKg,
+      weightKg,
+    };
+    setState(prev => ({
+      ...prev,
+      sweets: {
+        ...prev.sweets,
+        kgSweets: [...prev.sweets.kgSweets, newItem],
+      },
+    }));
+  }, []);
+
+  const removeKgSweet = useCallback((id: string) => {
+    setState(prev => ({
+      ...prev,
+      sweets: {
+        ...prev.sweets,
+        kgSweets: prev.sweets.kgSweets.filter(item => item.id !== id),
+      },
+    }));
+  }, []);
+
+  const updateKgSweet = useCallback((id: string, updates: Partial<KgSweetItem>) => {
+    setState(prev => ({
+      ...prev,
+      sweets: {
+        ...prev.sweets,
+        kgSweets: prev.sweets.kgSweets.map(item =>
+          item.id === id ? { ...item, ...updates } : item
+        ),
+      },
+    }));
+  }, []);
+
   // Venue expenses operations
   const addVenueExpense = useCallback((name: string, amount: number) => {
     const newExpense: VenueExpense = {
@@ -390,7 +430,9 @@ export const useBudgetCalculator = () => {
 
     // Sweets calculation
     const sweetsPerPlate = state.sweets.selectedItems.reduce((sum, item) => sum + item.costPerPlate, 0);
-    const sweetsCost = sweetsPerPlate * state.sweets.guestCount;
+    const plateSweetsCost = sweetsPerPlate * state.sweets.guestCount;
+    const kgSweetsCost = state.sweets.kgSweets.reduce((sum, item) => sum + (item.costPerKg * item.weightKg), 0);
+    const sweetsCost = plateSweetsCost + kgSweetsCost;
 
     const grandTotal = subtotal + extraTotal + venueExpensesTotal + sweetsCost;
 
@@ -453,5 +495,8 @@ export const useBudgetCalculator = () => {
     updateSweetsGuestCount,
     toggleSweetItem,
     updateSweetItemPrice,
+    addKgSweet,
+    removeKgSweet,
+    updateKgSweet,
   };
 };

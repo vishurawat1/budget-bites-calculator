@@ -48,6 +48,7 @@ const categoryLabels: Record<FoodCategory, string> = {
   snack: 'Snacks',
   dinner: 'Dinner',
   sweet: 'Sweets',
+  starter: 'Starters',
 };
 
 const FoodItemSelector = ({
@@ -79,7 +80,9 @@ const FoodItemSelector = ({
     ? ['sweet']
     : mealType === 'snacks'
       ? ['snack', 'sweet']
-      : [mealType as FoodCategory, 'sweet'];
+      : mealType === 'dinner'
+        ? ['starter', 'dinner', 'sweet']
+        : [mealType as FoodCategory, 'sweet'];
 
   const allItems = [...defaultItems, ...customItems.filter(item =>
     relevantCategories.includes(item.category)
