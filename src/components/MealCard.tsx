@@ -11,10 +11,12 @@ interface MealCardProps {
   meal: Meal;
   dayId: string;
   customItems: FoodItem[];
+  itemNameOverrides: Record<string, string>;
   isOverspending?: boolean;
   onUpdateGuestCount: (count: number) => void;
   onToggleItem: (item: FoodItem) => void;
   onUpdateItemPrice: (itemId: string, price: number) => void;
+  onUpdateItemName: (itemId: string, name: string) => void;
   onAddCustomItem: (item: Omit<FoodItem, 'id' | 'isCustom'>) => FoodItem;
 }
 
@@ -44,10 +46,12 @@ const MealCard = ({
   meal,
   dayId,
   customItems,
+  itemNameOverrides,
   isOverspending,
   onUpdateGuestCount,
   onToggleItem,
   onUpdateItemPrice,
+  onUpdateItemName,
   onAddCustomItem,
 }: MealCardProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -123,8 +127,10 @@ const MealCard = ({
               mealType={meal.type}
               selectedItems={meal.selectedItems}
               customItems={customItems}
+              itemNameOverrides={itemNameOverrides}
               onToggleItem={onToggleItem}
               onUpdatePrice={onUpdateItemPrice}
+              onUpdateName={onUpdateItemName}
               onAddCustomItem={onAddCustomItem}
             />
           </div>
@@ -136,7 +142,7 @@ const MealCard = ({
               <div className="space-y-1">
                 {meal.selectedItems.map((item) => (
                   <div key={item.id} className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{item.name}</span>
+                    <span className="text-muted-foreground">{itemNameOverrides[item.id] || item.name}</span>
                     <span className="font-medium">{formatCurrency(item.costPerPlate)}</span>
                   </div>
                 ))}

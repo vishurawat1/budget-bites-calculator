@@ -99,6 +99,13 @@ const Summary = ({ breakdown, budgetLimit }: SummaryProps) => {
             </div>
           )}
 
+          {breakdown.venueExpensesTotal > 0 && (
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Venue & Other Expenses</span>
+              <span className="font-medium">{formatCurrency(breakdown.venueExpensesTotal)}</span>
+            </div>
+          )}
+
           <div className="flex justify-between text-sm pt-2">
             <span className="text-muted-foreground flex items-center gap-2">
               <Users className="h-4 w-4" />
