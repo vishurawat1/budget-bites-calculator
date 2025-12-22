@@ -120,6 +120,7 @@ const VenueExpenses = ({ expenses, total, onAdd, onUpdate, onRemove }: VenueExpe
                   value={newAmount || ''}
                   onChange={(e) => setNewAmount(Number(e.target.value))}
                   placeholder="0"
+                  min="0"
                 />
               </div>
             </div>
@@ -156,6 +157,7 @@ const VenueExpenses = ({ expenses, total, onAdd, onUpdate, onRemove }: VenueExpe
                         value={editAmount || ''}
                         onChange={(e) => setEditAmount(Number(e.target.value))}
                         className="h-8 w-24 text-sm"
+                        min="0"
                       />
                     </div>
                     <Button size="sm" variant="ghost" onClick={handleSaveEdit} className="h-8 px-2">

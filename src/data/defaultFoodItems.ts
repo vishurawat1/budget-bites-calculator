@@ -10,7 +10,7 @@ export const defaultFoodItems: FoodItem[] = [
   { id: 'b6', name: 'Paratha with Curd', costPerPlate: 55, category: 'breakfast' },
   { id: 'b7', name: 'Chole Bhature', costPerPlate: 60, category: 'breakfast' },
   { id: 'b8', name: 'Aloo Paratha', costPerPlate: 50, category: 'breakfast' },
-  
+
   // Lunch Items
   { id: 'l1', name: 'Dal Fry', costPerPlate: 40, category: 'lunch' },
   { id: 'l2', name: 'Paneer Butter Masala', costPerPlate: 80, category: 'lunch' },
@@ -24,7 +24,7 @@ export const defaultFoodItems: FoodItem[] = [
   { id: 'l10', name: 'Roti/Naan', costPerPlate: 15, category: 'lunch' },
   { id: 'l11', name: 'Raita', costPerPlate: 25, category: 'lunch' },
   { id: 'l12', name: 'Salad', costPerPlate: 30, category: 'lunch' },
-  
+
   // Snack Items
   { id: 's1', name: 'Samosa', costPerPlate: 25, category: 'snack' },
   { id: 's2', name: 'Kachori', costPerPlate: 30, category: 'snack' },
@@ -34,7 +34,7 @@ export const defaultFoodItems: FoodItem[] = [
   { id: 's6', name: 'Pav Bhaji', costPerPlate: 50, category: 'snack' },
   { id: 's7', name: 'Chaat', costPerPlate: 45, category: 'snack' },
   { id: 's8', name: 'Tea/Coffee', costPerPlate: 15, category: 'snack' },
-  
+
   // Dinner Items
   { id: 'd1', name: 'Dal Makhani', costPerPlate: 60, category: 'dinner' },
   { id: 'd2', name: 'Shahi Paneer', costPerPlate: 90, category: 'dinner' },
@@ -44,7 +44,7 @@ export const defaultFoodItems: FoodItem[] = [
   { id: 'd6', name: 'Tandoori Chicken', costPerPlate: 120, category: 'dinner' },
   { id: 'd7', name: 'Pulao', costPerPlate: 45, category: 'dinner' },
   { id: 'd8', name: 'Garlic Naan', costPerPlate: 20, category: 'dinner' },
-  
+
   // Sweet Items
   { id: 'sw1', name: 'Gulab Jamun', costPerPlate: 30, category: 'sweet' },
   { id: 'sw2', name: 'Rasgulla', costPerPlate: 35, category: 'sweet' },
@@ -62,8 +62,9 @@ export const getMealFoodItems = (mealType: string): FoodItem[] => {
     lunch: ['lunch', 'sweet'],
     snacks: ['snack', 'sweet'],
     dinner: ['dinner', 'sweet'],
+    sweets: ['sweet'],
   };
-  
+
   const categories = categoryMap[mealType] || [];
   return defaultFoodItems.filter(item => categories.includes(item.category));
 };

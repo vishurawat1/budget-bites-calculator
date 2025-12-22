@@ -18,6 +18,9 @@ interface MealCardProps {
   onUpdateItemPrice: (itemId: string, price: number) => void;
   onUpdateItemName: (itemId: string, name: string) => void;
   onAddCustomItem: (item: Omit<FoodItem, 'id' | 'isCustom'>) => FoodItem;
+  onDeleteCustomItem: (itemId: string) => void;
+  onHideDefaultItem: (itemId: string) => void;
+  hiddenDefaultItemIds: string[];
 }
 
 const mealLabels: Record<MealType, string> = {
@@ -25,6 +28,7 @@ const mealLabels: Record<MealType, string> = {
   lunch: 'Lunch',
   snacks: 'Snacks',
   dinner: 'Dinner',
+  sweets: 'Sweets & Desserts',
 };
 
 const mealIcons: Record<MealType, string> = {
@@ -32,6 +36,7 @@ const mealIcons: Record<MealType, string> = {
   lunch: '☀️',
   snacks: '🫖',
   dinner: '🌙',
+  sweets: '🍬',
 };
 
 const formatCurrency = (amount: number) => {
@@ -53,6 +58,9 @@ const MealCard = ({
   onUpdateItemPrice,
   onUpdateItemName,
   onAddCustomItem,
+  onDeleteCustomItem,
+  onHideDefaultItem,
+  hiddenDefaultItemIds,
 }: MealCardProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -65,7 +73,7 @@ const MealCard = ({
       isOverspending && "border-warning bg-warning/5",
       isExpanded && "shadow-card"
     )}>
-      <CardHeader 
+      <CardHeader
         className="cursor-pointer select-none"
         onClick={() => setIsExpanded(!isExpanded)}
       >
@@ -132,6 +140,9 @@ const MealCard = ({
               onUpdatePrice={onUpdateItemPrice}
               onUpdateName={onUpdateItemName}
               onAddCustomItem={onAddCustomItem}
+              onDeleteCustomItem={onDeleteCustomItem}
+              onHideDefaultItem={onHideDefaultItem}
+              hiddenDefaultItemIds={hiddenDefaultItemIds}
             />
           </div>
 

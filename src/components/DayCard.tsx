@@ -22,6 +22,9 @@ interface DayCardProps {
   onUpdateItemPrice: (mealId: string, itemId: string, price: number) => void;
   onUpdateItemName: (itemId: string, name: string) => void;
   onAddCustomItem: (item: Omit<FoodItem, 'id' | 'isCustom'>) => FoodItem;
+  onDeleteCustomItem: (itemId: string) => void;
+  onHideDefaultItem: (itemId: string) => void;
+  hiddenDefaultItemIds: string[];
 }
 
 const formatCurrency = (amount: number) => {
@@ -47,6 +50,9 @@ const DayCard = ({
   onUpdateItemPrice,
   onUpdateItemName,
   onAddCustomItem,
+  onDeleteCustomItem,
+  onHideDefaultItem,
+  hiddenDefaultItemIds,
 }: DayCardProps) => {
   const [isExpanded, setIsExpanded] = useState(true);
   const [isEditingName, setIsEditingName] = useState(false);
@@ -128,6 +134,9 @@ const DayCard = ({
               onUpdateItemPrice={(itemId, price) => onUpdateItemPrice(meal.id, itemId, price)}
               onUpdateItemName={onUpdateItemName}
               onAddCustomItem={onAddCustomItem}
+              onDeleteCustomItem={onDeleteCustomItem}
+              onHideDefaultItem={onHideDefaultItem}
+              hiddenDefaultItemIds={hiddenDefaultItemIds}
             />
           ))}
         </CardContent>

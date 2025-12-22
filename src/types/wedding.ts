@@ -1,4 +1,4 @@
-export type MealType = 'breakfast' | 'lunch' | 'snacks' | 'dinner';
+export type MealType = 'breakfast' | 'lunch' | 'snacks' | 'dinner' | 'sweets';
 
 export type FoodCategory = 'breakfast' | 'lunch' | 'snack' | 'dinner' | 'sweet';
 
@@ -28,11 +28,18 @@ export interface WeddingDay {
   meals: Meal[];
 }
 
+export interface CustomExtraCharge {
+  id: string;
+  name: string;
+  amount: number;
+}
+
 export interface ExtraCharges {
   gas: number;
   staff: number;
   wastageType: 'percentage' | 'fixed';
   wastageValue: number;
+  customCharges: CustomExtraCharge[];
 }
 
 export interface VenueExpense {
@@ -41,11 +48,18 @@ export interface VenueExpense {
   amount: number;
 }
 
+export interface SweetsState {
+  guestCount: number;
+  selectedItems: SelectedFoodItem[];
+}
+
 export interface BudgetState {
   days: WeddingDay[];
   budgetLimit: number;
   extraCharges: ExtraCharges;
   venueExpenses: VenueExpense[];
+  sweets: SweetsState;
+  hiddenDefaultItemIds: string[];
 }
 
 export interface MealCost {
@@ -71,8 +85,10 @@ export interface CostBreakdown {
     gas: number;
     staff: number;
     wastage: number;
+    custom: number;
   };
   venueExpensesTotal: number;
+  sweetsCost: number;
   grandTotal: number;
   totalPlates: number;
   isOverBudget: boolean;

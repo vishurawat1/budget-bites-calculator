@@ -1,5 +1,5 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import { BudgetState, WeddingDay, Meal, FoodItem, SelectedFoodItem, ExtraCharges, CostBreakdown, MealType, VenueExpense } from '@/types/wedding';
+import { BudgetState, WeddingDay, Meal, FoodItem, SelectedFoodItem, ExtraCharges, CostBreakdown, MealType, VenueExpense, CustomExtraCharge } from '@/types/wedding';
 
 const generateId = () => Math.random().toString(36).substring(2, 9);
 
@@ -23,6 +23,7 @@ const createDefaultDay = (dayNumber: number): WeddingDay => ({
 
 const STORAGE_KEY_CUSTOM_ITEMS = 'wedding-budget-custom-items';
 const STORAGE_KEY_ITEM_NAMES = 'wedding-budget-item-names';
+const STORAGE_KEY_HIDDEN_ITEMS = 'wedding-budget-hidden-items';
 
 const loadCustomItems = (): FoodItem[] => {
   try {
@@ -42,6 +43,15 @@ const loadItemNames = (): Record<string, string> => {
   }
 };
 
+const loadHiddenItems = (): string[] => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY_HIDDEN_ITEMS);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+};
+
 const initialState: BudgetState = {
   days: [createDefaultDay(1)],
   budgetLimit: 350000,
@@ -50,12 +60,21 @@ const initialState: BudgetState = {
     staff: 0,
     wastageType: 'percentage',
     wastageValue: 5,
+    customCharges: [],
   },
   venueExpenses: [],
+  sweets: {
+    guestCount: 100,
+    selectedItems: [],
+  },
+  hiddenDefaultItemIds: [],
 };
 
 export const useBudgetCalculator = () => {
-  const [state, setState] = useState<BudgetState>(initialState);
+  const [state, setState] = useState<BudgetState>(() => ({
+    ...initialState,
+    hiddenDefaultItemIds: loadHiddenItems(),
+  }));
   const [customFoodItems, setCustomFoodItems] = useState<FoodItem[]>(loadCustomItems);
   const [itemNameOverrides, setItemNameOverrides] = useState<Record<string, string>>(loadItemNames);
 
@@ -68,6 +87,11 @@ export const useBudgetCalculator = () => {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY_ITEM_NAMES, JSON.stringify(itemNameOverrides));
   }, [itemNameOverrides]);
+
+  // Persist hidden items to localStorage
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY_HIDDEN_ITEMS, JSON.stringify(state.hiddenDefaultItemIds));
+  }, [state.hiddenDefaultItemIds]);
 
   // Day operations
   const addDay = useCallback(() => {
@@ -100,11 +124,11 @@ export const useBudgetCalculator = () => {
       days: prev.days.map(day =>
         day.id === dayId
           ? {
-              ...day,
-              meals: day.meals.map(meal =>
-                meal.id === mealId ? { ...meal, guestCount: count } : meal
-              ),
-            }
+            ...day,
+            meals: day.meals.map(meal =>
+              meal.id === mealId ? { ...meal, guestCount: count } : meal
+            ),
+          }
           : day
       ),
     }));
@@ -116,24 +140,24 @@ export const useBudgetCalculator = () => {
       days: prev.days.map(day =>
         day.id === dayId
           ? {
-              ...day,
-              meals: day.meals.map(meal => {
-                if (meal.id !== mealId) return meal;
-                
-                const existingIndex = meal.selectedItems.findIndex(i => i.id === item.id);
-                if (existingIndex >= 0) {
-                  return {
-                    ...meal,
-                    selectedItems: meal.selectedItems.filter(i => i.id !== item.id),
-                  };
-                } else {
-                  return {
-                    ...meal,
-                    selectedItems: [...meal.selectedItems, { ...item, quantity: 1 }],
-                  };
-                }
-              }),
-            }
+            ...day,
+            meals: day.meals.map(meal => {
+              if (meal.id !== mealId) return meal;
+
+              const existingIndex = meal.selectedItems.findIndex(i => i.id === item.id);
+              if (existingIndex >= 0) {
+                return {
+                  ...meal,
+                  selectedItems: meal.selectedItems.filter(i => i.id !== item.id),
+                };
+              } else {
+                return {
+                  ...meal,
+                  selectedItems: [...meal.selectedItems, { ...item, quantity: 1 }],
+                };
+              }
+            }),
+          }
           : day
       ),
     }));
@@ -145,18 +169,18 @@ export const useBudgetCalculator = () => {
       days: prev.days.map(day =>
         day.id === dayId
           ? {
-              ...day,
-              meals: day.meals.map(meal =>
-                meal.id === mealId
-                  ? {
-                      ...meal,
-                      selectedItems: meal.selectedItems.map(item =>
-                        item.id === itemId ? { ...item, costPerPlate: price } : item
-                      ),
-                    }
-                  : meal
-              ),
-            }
+            ...day,
+            meals: day.meals.map(meal =>
+              meal.id === mealId
+                ? {
+                  ...meal,
+                  selectedItems: meal.selectedItems.map(item =>
+                    item.id === itemId ? { ...item, costPerPlate: price } : item
+                  ),
+                }
+                : meal
+            ),
+          }
           : day
       ),
     }));
@@ -171,6 +195,45 @@ export const useBudgetCalculator = () => {
     };
     setCustomFoodItems(prev => [...prev, newItem]);
     return newItem;
+  }, []);
+
+  const deleteCustomFoodItem = useCallback((itemId: string) => {
+    setCustomFoodItems(prev => prev.filter(item => item.id !== itemId));
+
+    // Remove from selected items in all meals AND sweets
+    setState(prev => ({
+      ...prev,
+      days: prev.days.map(day => ({
+        ...day,
+        meals: day.meals.map(meal => ({
+          ...meal,
+          selectedItems: meal.selectedItems.filter(item => item.id !== itemId)
+        }))
+      })),
+      sweets: {
+        ...prev.sweets,
+        selectedItems: prev.sweets.selectedItems.filter(item => item.id !== itemId)
+      }
+    }));
+  }, []);
+
+  const hideDefaultItem = useCallback((itemId: string) => {
+    setState(prev => ({
+      ...prev,
+      hiddenDefaultItemIds: [...prev.hiddenDefaultItemIds, itemId],
+      // Remove from selected items in all meals AND sweets
+      days: prev.days.map(day => ({
+        ...day,
+        meals: day.meals.map(meal => ({
+          ...meal,
+          selectedItems: meal.selectedItems.filter(item => item.id !== itemId)
+        }))
+      })),
+      sweets: {
+        ...prev.sweets,
+        selectedItems: prev.sweets.selectedItems.filter(item => item.id !== itemId)
+      }
+    }));
   }, []);
 
   // Rename item (stores name override)
@@ -190,6 +253,69 @@ export const useBudgetCalculator = () => {
     setState(prev => ({
       ...prev,
       extraCharges: { ...prev.extraCharges, ...charges },
+    }));
+  }, []);
+
+  const addCustomExtraCharge = useCallback((name: string, amount: number) => {
+    const newCharge: CustomExtraCharge = {
+      id: generateId(),
+      name,
+      amount,
+    };
+    setState(prev => ({
+      ...prev,
+      extraCharges: {
+        ...prev.extraCharges,
+        customCharges: [...prev.extraCharges.customCharges, newCharge],
+      },
+    }));
+  }, []);
+
+  const removeCustomExtraCharge = useCallback((id: string) => {
+    setState(prev => ({
+      ...prev,
+      extraCharges: {
+        ...prev.extraCharges,
+        customCharges: prev.extraCharges.customCharges.filter(c => c.id !== id),
+      },
+    }));
+  }, []);
+
+  // Sweets operations
+  const updateSweetsGuestCount = useCallback((count: number) => {
+    setState(prev => ({
+      ...prev,
+      sweets: { ...prev.sweets, guestCount: count },
+    }));
+  }, []);
+
+  const toggleSweetItem = useCallback((item: FoodItem) => {
+    setState(prev => {
+      const existingIndex = prev.sweets.selectedItems.findIndex(i => i.id === item.id);
+      let newSelectedItems;
+
+      if (existingIndex >= 0) {
+        newSelectedItems = prev.sweets.selectedItems.filter(i => i.id !== item.id);
+      } else {
+        newSelectedItems = [...prev.sweets.selectedItems, { ...item, quantity: 1 }];
+      }
+
+      return {
+        ...prev,
+        sweets: { ...prev.sweets, selectedItems: newSelectedItems },
+      };
+    });
+  }, []);
+
+  const updateSweetItemPrice = useCallback((itemId: string, price: number) => {
+    setState(prev => ({
+      ...prev,
+      sweets: {
+        ...prev.sweets,
+        selectedItems: prev.sweets.selectedItems.map(item =>
+          item.id === itemId ? { ...item, costPerPlate: price } : item
+        ),
+      },
     }));
   }, []);
 
@@ -228,7 +354,7 @@ export const useBudgetCalculator = () => {
       const mealCosts = day.meals.map(meal => {
         const itemsCost = meal.selectedItems.reduce((sum, item) => sum + item.costPerPlate, 0);
         const totalCost = itemsCost * meal.guestCount;
-        
+
         return {
           mealId: meal.id,
           mealType: meal.type,
@@ -253,20 +379,27 @@ export const useBudgetCalculator = () => {
     const subtotal = dayCosts.reduce((sum, d) => sum + d.totalCost, 0);
     const totalPlates = dayCosts.reduce((sum, d) => sum + d.totalPlates, 0);
 
-    const { gas, staff, wastageType, wastageValue } = state.extraCharges;
+    const { gas, staff, wastageType, wastageValue, customCharges } = state.extraCharges;
     const wastage = wastageType === 'percentage'
       ? (subtotal * wastageValue) / 100
       : wastageValue;
+    const customExtraTotal = customCharges.reduce((sum, c) => sum + c.amount, 0);
 
-    const extraTotal = gas + staff + wastage;
+    const extraTotal = gas + staff + wastage + customExtraTotal;
     const venueExpensesTotal = state.venueExpenses.reduce((sum, exp) => sum + exp.amount, 0);
-    const grandTotal = subtotal + extraTotal + venueExpensesTotal;
+
+    // Sweets calculation
+    const sweetsPerPlate = state.sweets.selectedItems.reduce((sum, item) => sum + item.costPerPlate, 0);
+    const sweetsCost = sweetsPerPlate * state.sweets.guestCount;
+
+    const grandTotal = subtotal + extraTotal + venueExpensesTotal + sweetsCost;
 
     return {
       days: dayCosts,
       subtotal,
-      extraCharges: { gas, staff, wastage },
+      extraCharges: { gas, staff, wastage, custom: customExtraTotal },
       venueExpensesTotal,
+      sweetsCost,
       grandTotal,
       totalPlates,
       isOverBudget: grandTotal > state.budgetLimit,
@@ -277,10 +410,10 @@ export const useBudgetCalculator = () => {
   // Get meals causing overspending
   const getOverspendingMeals = useCallback(() => {
     if (!costBreakdown.isOverBudget) return [];
-    
+
     // Sort meals by cost and return the top spenders
     const allMeals: { dayId: string; dayName: string; meal: typeof costBreakdown.days[0]['meals'][0] }[] = [];
-    
+
     costBreakdown.days.forEach(day => {
       day.meals.forEach(meal => {
         allMeals.push({ dayId: day.dayId, dayName: day.dayName, meal });
@@ -312,5 +445,13 @@ export const useBudgetCalculator = () => {
     updateVenueExpense,
     removeVenueExpense,
     getOverspendingMeals,
+    deleteCustomFoodItem,
+    hideDefaultItem,
+    hiddenDefaultItemIds: state.hiddenDefaultItemIds,
+    addCustomExtraCharge,
+    removeCustomExtraCharge,
+    updateSweetsGuestCount,
+    toggleSweetItem,
+    updateSweetItemPrice,
   };
 };

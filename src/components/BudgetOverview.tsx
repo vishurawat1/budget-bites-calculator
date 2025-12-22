@@ -19,9 +19,9 @@ const formatCurrency = (amount: number) => {
 
 const BudgetOverview = ({ breakdown, budgetLimit, onBudgetChange }: BudgetOverviewProps) => {
   const progressPercentage = Math.min((breakdown.grandTotal / budgetLimit) * 100, 100);
-  
+
   return (
-    <div className="sticky top-20 z-40 -mx-4 px-4 py-4 bg-background/80 backdrop-blur-md border-b">
+    <div className="md:sticky top-20 z-40 -mx-4 px-4 py-4 bg-background/80 backdrop-blur-md border-b">
       <div className="container">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {/* Grand Total */}
@@ -108,10 +108,10 @@ const BudgetOverview = ({ breakdown, budgetLimit, onBudgetChange }: BudgetOvervi
             <div
               className={cn(
                 "h-full transition-all duration-500 rounded-full",
-                breakdown.isOverBudget 
-                  ? "bg-destructive" 
-                  : progressPercentage > 80 
-                    ? "bg-warning" 
+                breakdown.isOverBudget
+                  ? "bg-destructive"
+                  : progressPercentage > 80
+                    ? "bg-warning"
                     : "gradient-primary"
               )}
               style={{ width: `${progressPercentage}%` }}

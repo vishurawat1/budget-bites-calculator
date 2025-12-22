@@ -6,6 +6,8 @@ import DayCard from '@/components/DayCard';
 import ExtraCharges from '@/components/ExtraCharges';
 import VenueExpenses from '@/components/VenueExpenses';
 import Summary from '@/components/Summary';
+import SweetsSection from '@/components/SweetsSection';
+import MobileSummaryFooter from '@/components/MobileSummaryFooter';
 import { useBudgetCalculator } from '@/hooks/useBudgetCalculator';
 
 const Index = () => {
@@ -28,6 +30,14 @@ const Index = () => {
     updateVenueExpense,
     removeVenueExpense,
     getOverspendingMeals,
+    deleteCustomFoodItem,
+    hideDefaultItem,
+    hiddenDefaultItemIds,
+    addCustomExtraCharge,
+    removeCustomExtraCharge,
+    updateSweetsGuestCount,
+    toggleSweetItem,
+    updateSweetItemPrice,
   } = useBudgetCalculator();
 
   const overspendingMeals = getOverspendingMeals();
@@ -52,7 +62,7 @@ const Index = () => {
             <ul className="mt-2 space-y-1">
               {overspendingMeals.map((m) => (
                 <li key={m.meal.mealId} className="text-sm text-muted-foreground">
-                  • {m.dayName} - {m.meal.mealType.charAt(0).toUpperCase() + m.meal.mealType.slice(1)}: 
+                  • {m.dayName} - {m.meal.mealType.charAt(0).toUpperCase() + m.meal.mealType.slice(1)}:
                   ₹{m.meal.totalCost.toLocaleString()}
                 </li>
               ))}
@@ -90,10 +100,31 @@ const Index = () => {
                   onUpdateItemPrice={(mealId, itemId, price) => updateItemPrice(day.id, mealId, itemId, price)}
                   onUpdateItemName={updateItemName}
                   onAddCustomItem={addCustomFoodItem}
+                  onDeleteCustomItem={deleteCustomFoodItem}
+                  onHideDefaultItem={hideDefaultItem}
+                  hiddenDefaultItemIds={hiddenDefaultItemIds}
                 />
               );
             })}
           </div>
+        </section>
+
+        {/* Sweets Section */}
+        <section>
+          <SweetsSection
+            sweets={state.sweets}
+            customItems={customFoodItems}
+            itemNameOverrides={itemNameOverrides}
+            sweetsCost={costBreakdown.sweetsCost}
+            onUpdateGuestCount={updateSweetsGuestCount}
+            onToggleItem={toggleSweetItem}
+            onUpdateItemPrice={updateSweetItemPrice}
+            onUpdateItemName={updateItemName}
+            onAddCustomItem={addCustomFoodItem}
+            onDeleteCustomItem={deleteCustomFoodItem}
+            onHideDefaultItem={hideDefaultItem}
+            hiddenDefaultItemIds={hiddenDefaultItemIds}
+          />
         </section>
 
         {/* Extra Charges */}
@@ -101,6 +132,8 @@ const Index = () => {
           <ExtraCharges
             charges={state.extraCharges}
             onUpdate={updateExtraCharges}
+            onAddCustomCharge={addCustomExtraCharge}
+            onRemoveCustomCharge={removeCustomExtraCharge}
           />
         </section>
 
@@ -125,13 +158,15 @@ const Index = () => {
       </main>
 
       {/* Footer */}
-      <footer className="py-8 border-t bg-card/50">
+      <footer className="py-8 border-t bg-card/50 pb-24 md:pb-8">
         <div className="container text-center">
           <p className="text-sm text-muted-foreground font-body">
             Made with ❤️ for your special day
           </p>
         </div>
       </footer>
+
+      <MobileSummaryFooter breakdown={costBreakdown} />
     </div>
   );
 };
