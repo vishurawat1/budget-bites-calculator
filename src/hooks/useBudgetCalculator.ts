@@ -1,5 +1,5 @@
-import { useState, useCallback, useMemo } from 'react';
-import { BudgetState, WeddingDay, Meal, FoodItem, SelectedFoodItem, ExtraCharges, CostBreakdown, MealType } from '@/types/wedding';
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import { BudgetState, WeddingDay, Meal, FoodItem, SelectedFoodItem, ExtraCharges, CostBreakdown, MealType, VenueExpense } from '@/types/wedding';
 
 const generateId = () => Math.random().toString(36).substring(2, 9);
 
@@ -21,6 +21,27 @@ const createDefaultDay = (dayNumber: number): WeddingDay => ({
   ],
 });
 
+const STORAGE_KEY_CUSTOM_ITEMS = 'wedding-budget-custom-items';
+const STORAGE_KEY_ITEM_NAMES = 'wedding-budget-item-names';
+
+const loadCustomItems = (): FoodItem[] => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY_CUSTOM_ITEMS);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+};
+
+const loadItemNames = (): Record<string, string> => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY_ITEM_NAMES);
+    return stored ? JSON.parse(stored) : {};
+  } catch {
+    return {};
+  }
+};
+
 const initialState: BudgetState = {
   days: [createDefaultDay(1)],
   budgetLimit: 350000,
@@ -30,11 +51,23 @@ const initialState: BudgetState = {
     wastageType: 'percentage',
     wastageValue: 5,
   },
+  venueExpenses: [],
 };
 
 export const useBudgetCalculator = () => {
   const [state, setState] = useState<BudgetState>(initialState);
-  const [customFoodItems, setCustomFoodItems] = useState<FoodItem[]>([]);
+  const [customFoodItems, setCustomFoodItems] = useState<FoodItem[]>(loadCustomItems);
+  const [itemNameOverrides, setItemNameOverrides] = useState<Record<string, string>>(loadItemNames);
+
+  // Persist custom items to localStorage
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY_CUSTOM_ITEMS, JSON.stringify(customFoodItems));
+  }, [customFoodItems]);
+
+  // Persist item name overrides to localStorage
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY_ITEM_NAMES, JSON.stringify(itemNameOverrides));
+  }, [itemNameOverrides]);
 
   // Day operations
   const addDay = useCallback(() => {
@@ -140,6 +173,14 @@ export const useBudgetCalculator = () => {
     return newItem;
   }, []);
 
+  // Rename item (stores name override)
+  const updateItemName = useCallback((itemId: string, newName: string) => {
+    setItemNameOverrides(prev => ({
+      ...prev,
+      [itemId]: newName,
+    }));
+  }, []);
+
   // Budget and extra charges
   const updateBudgetLimit = useCallback((limit: number) => {
     setState(prev => ({ ...prev, budgetLimit: limit }));
@@ -149,6 +190,35 @@ export const useBudgetCalculator = () => {
     setState(prev => ({
       ...prev,
       extraCharges: { ...prev.extraCharges, ...charges },
+    }));
+  }, []);
+
+  // Venue expenses operations
+  const addVenueExpense = useCallback((name: string, amount: number) => {
+    const newExpense: VenueExpense = {
+      id: generateId(),
+      name,
+      amount,
+    };
+    setState(prev => ({
+      ...prev,
+      venueExpenses: [...prev.venueExpenses, newExpense],
+    }));
+  }, []);
+
+  const updateVenueExpense = useCallback((id: string, updates: Partial<Omit<VenueExpense, 'id'>>) => {
+    setState(prev => ({
+      ...prev,
+      venueExpenses: prev.venueExpenses.map(exp =>
+        exp.id === id ? { ...exp, ...updates } : exp
+      ),
+    }));
+  }, []);
+
+  const removeVenueExpense = useCallback((id: string) => {
+    setState(prev => ({
+      ...prev,
+      venueExpenses: prev.venueExpenses.filter(exp => exp.id !== id),
     }));
   }, []);
 
@@ -189,12 +259,14 @@ export const useBudgetCalculator = () => {
       : wastageValue;
 
     const extraTotal = gas + staff + wastage;
-    const grandTotal = subtotal + extraTotal;
+    const venueExpensesTotal = state.venueExpenses.reduce((sum, exp) => sum + exp.amount, 0);
+    const grandTotal = subtotal + extraTotal + venueExpensesTotal;
 
     return {
       days: dayCosts,
       subtotal,
       extraCharges: { gas, staff, wastage },
+      venueExpensesTotal,
       grandTotal,
       totalPlates,
       isOverBudget: grandTotal > state.budgetLimit,
@@ -224,6 +296,7 @@ export const useBudgetCalculator = () => {
   return {
     state,
     customFoodItems,
+    itemNameOverrides,
     costBreakdown,
     addDay,
     removeDay,
@@ -231,9 +304,13 @@ export const useBudgetCalculator = () => {
     updateGuestCount,
     toggleFoodItem,
     updateItemPrice,
+    updateItemName,
     addCustomFoodItem,
     updateBudgetLimit,
     updateExtraCharges,
+    addVenueExpense,
+    updateVenueExpense,
+    removeVenueExpense,
     getOverspendingMeals,
   };
 };

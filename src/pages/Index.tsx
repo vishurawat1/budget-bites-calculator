@@ -4,6 +4,7 @@ import Header from '@/components/Header';
 import BudgetOverview from '@/components/BudgetOverview';
 import DayCard from '@/components/DayCard';
 import ExtraCharges from '@/components/ExtraCharges';
+import VenueExpenses from '@/components/VenueExpenses';
 import Summary from '@/components/Summary';
 import { useBudgetCalculator } from '@/hooks/useBudgetCalculator';
 
@@ -11,6 +12,7 @@ const Index = () => {
   const {
     state,
     customFoodItems,
+    itemNameOverrides,
     costBreakdown,
     addDay,
     removeDay,
@@ -18,9 +20,13 @@ const Index = () => {
     updateGuestCount,
     toggleFoodItem,
     updateItemPrice,
+    updateItemName,
     addCustomFoodItem,
     updateBudgetLimit,
     updateExtraCharges,
+    addVenueExpense,
+    updateVenueExpense,
+    removeVenueExpense,
     getOverspendingMeals,
   } = useBudgetCalculator();
 
@@ -75,12 +81,14 @@ const Index = () => {
                   mealCosts={dayCost?.meals || []}
                   totalCost={dayCost?.totalCost || 0}
                   customItems={customFoodItems}
+                  itemNameOverrides={itemNameOverrides}
                   overspendingMealIds={overspendingMealIds}
                   onRemove={() => removeDay(day.id)}
                   onUpdateName={(name) => updateDayName(day.id, name)}
                   onUpdateGuestCount={(mealId, count) => updateGuestCount(day.id, mealId, count)}
                   onToggleItem={(mealId, item) => toggleFoodItem(day.id, mealId, item)}
                   onUpdateItemPrice={(mealId, itemId, price) => updateItemPrice(day.id, mealId, itemId, price)}
+                  onUpdateItemName={updateItemName}
                   onAddCustomItem={addCustomFoodItem}
                 />
               );
@@ -93,6 +101,17 @@ const Index = () => {
           <ExtraCharges
             charges={state.extraCharges}
             onUpdate={updateExtraCharges}
+          />
+        </section>
+
+        {/* Venue & Other Expenses */}
+        <section>
+          <VenueExpenses
+            expenses={state.venueExpenses}
+            total={costBreakdown.venueExpensesTotal}
+            onAdd={addVenueExpense}
+            onUpdate={updateVenueExpense}
+            onRemove={removeVenueExpense}
           />
         </section>
 

@@ -24,8 +24,10 @@ interface FoodItemSelectorProps {
   mealType: MealType;
   selectedItems: SelectedFoodItem[];
   customItems: FoodItem[];
+  itemNameOverrides: Record<string, string>;
   onToggleItem: (item: FoodItem) => void;
   onUpdatePrice: (itemId: string, price: number) => void;
+  onUpdateName: (itemId: string, name: string) => void;
   onAddCustomItem: (item: Omit<FoodItem, 'id' | 'isCustom'>) => FoodItem;
 }
 
@@ -49,12 +51,16 @@ const FoodItemSelector = ({
   mealType,
   selectedItems,
   customItems,
+  itemNameOverrides,
   onToggleItem,
   onUpdatePrice,
+  onUpdateName,
   onAddCustomItem,
 }: FoodItemSelectorProps) => {
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingNameId, setEditingNameId] = useState<string | null>(null);
   const [editPrice, setEditPrice] = useState<number>(0);
+  const [editName, setEditName] = useState<string>('');
   const [isAddingCustom, setIsAddingCustom] = useState(false);
   const [customItemName, setCustomItemName] = useState('');
   const [customItemPrice, setCustomItemPrice] = useState(50);
@@ -80,6 +86,20 @@ const FoodItemSelector = ({
   const handlePriceSave = (itemId: string) => {
     onUpdatePrice(itemId, editPrice);
     setEditingId(null);
+  };
+
+  const handleNameEdit = (item: FoodItem) => {
+    setEditName(itemNameOverrides[item.id] || item.name);
+    setEditingNameId(item.id);
+  };
+
+  const handleNameSave = (itemId: string) => {
+    onUpdateName(itemId, editName);
+    setEditingNameId(null);
+  };
+
+  const getDisplayName = (item: FoodItem) => {
+    return itemNameOverrides[item.id] || item.name;
   };
 
   const handleAddCustom = () => {
@@ -125,7 +145,7 @@ const FoodItemSelector = ({
                       ? "border-primary bg-primary/5 shadow-soft"
                       : "border-border hover:border-primary/50 hover:bg-muted/50"
                   )}
-                  onClick={() => !editingId && onToggleItem(item)}
+                  onClick={() => !editingId && !editingNameId && onToggleItem(item)}
                 >
                   {/* Selection indicator */}
                   <div className={cn(
@@ -137,7 +157,37 @@ const FoodItemSelector = ({
                     {selected && <Check className="w-3 h-3 text-primary-foreground" />}
                   </div>
 
-                  <p className="font-medium text-sm pr-6 font-body">{item.name}</p>
+                  {editingNameId === item.id ? (
+                    <div className="flex items-center gap-1 pr-6" onClick={(e) => e.stopPropagation()}>
+                      <Input
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        className="h-6 text-xs p-1"
+                        autoFocus
+                      />
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="h-6 px-2"
+                        onClick={() => handleNameSave(item.id)}
+                      >
+                        <Check className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1 pr-6">
+                      <p className="font-medium text-sm font-body">{getDisplayName(item)}</p>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleNameEdit(item);
+                        }}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <Edit2 className="w-3 h-3 text-muted-foreground hover:text-primary" />
+                      </button>
+                    </div>
+                  )}
                   
                   {editingId === item.id ? (
                     <div className="flex items-center gap-1 mt-1" onClick={(e) => e.stopPropagation()}>
@@ -160,20 +210,15 @@ const FoodItemSelector = ({
                     </div>
                   ) : (
                     <div className="flex items-center gap-1 mt-1">
-                      <p className="text-xs text-muted-foreground">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePriceEdit(item);
+                        }}
+                        className="text-xs text-muted-foreground hover:text-primary transition-colors"
+                      >
                         {formatCurrency(displayPrice)}/plate
-                      </p>
-                      {selected && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handlePriceEdit(item);
-                          }}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <Edit2 className="w-3 h-3 text-muted-foreground hover:text-primary" />
-                        </button>
-                      )}
+                      </button>
                     </div>
                   )}
 

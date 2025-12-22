@@ -35,10 +35,17 @@ export interface ExtraCharges {
   wastageValue: number;
 }
 
+export interface VenueExpense {
+  id: string;
+  name: string;
+  amount: number;
+}
+
 export interface BudgetState {
   days: WeddingDay[];
   budgetLimit: number;
   extraCharges: ExtraCharges;
+  venueExpenses: VenueExpense[];
 }
 
 export interface MealCost {
@@ -65,6 +72,7 @@ export interface CostBreakdown {
     staff: number;
     wastage: number;
   };
+  venueExpensesTotal: number;
   grandTotal: number;
   totalPlates: number;
   isOverBudget: boolean;

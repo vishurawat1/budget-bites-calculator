@@ -13,12 +13,14 @@ interface DayCardProps {
   mealCosts: MealCost[];
   totalCost: number;
   customItems: FoodItem[];
+  itemNameOverrides: Record<string, string>;
   overspendingMealIds: string[];
   onRemove: () => void;
   onUpdateName: (name: string) => void;
   onUpdateGuestCount: (mealId: string, count: number) => void;
   onToggleItem: (mealId: string, item: FoodItem) => void;
   onUpdateItemPrice: (mealId: string, itemId: string, price: number) => void;
+  onUpdateItemName: (itemId: string, name: string) => void;
   onAddCustomItem: (item: Omit<FoodItem, 'id' | 'isCustom'>) => FoodItem;
 }
 
@@ -36,12 +38,14 @@ const DayCard = ({
   mealCosts,
   totalCost,
   customItems,
+  itemNameOverrides,
   overspendingMealIds,
   onRemove,
   onUpdateName,
   onUpdateGuestCount,
   onToggleItem,
   onUpdateItemPrice,
+  onUpdateItemName,
   onAddCustomItem,
 }: DayCardProps) => {
   const [isExpanded, setIsExpanded] = useState(true);
@@ -117,10 +121,12 @@ const DayCard = ({
               meal={meal}
               dayId={day.id}
               customItems={customItems}
+              itemNameOverrides={itemNameOverrides}
               isOverspending={overspendingMealIds.includes(meal.id)}
               onUpdateGuestCount={(count) => onUpdateGuestCount(meal.id, count)}
               onToggleItem={(item) => onToggleItem(meal.id, item)}
               onUpdateItemPrice={(itemId, price) => onUpdateItemPrice(meal.id, itemId, price)}
+              onUpdateItemName={onUpdateItemName}
               onAddCustomItem={onAddCustomItem}
             />
           ))}
