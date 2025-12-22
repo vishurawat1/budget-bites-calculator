@@ -159,16 +159,57 @@ const FoodItemSelector = ({
                   <div
                     key={item.id}
                     className={cn(
-                      "relative p-3 rounded-lg border transition-all duration-200 cursor-pointer group",
+                      "relative h-24 rounded-lg border transition-all duration-200 cursor-pointer group",
                       selected
                         ? "border-primary bg-primary/5 shadow-soft"
                         : "border-border hover:border-primary/50 hover:bg-muted/50"
                     )}
                     onClick={() => !editingId && !editingNameId && onToggleItem(item)}
                   >
-                    {/* Selection indicator */}
+                    {/* Top Left: Item Name (Click to Edit) */}
+                    {editingNameId === item.id ? (
+                      <div className="absolute top-2 left-2 right-8 z-20" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center gap-1">
+                          <Input
+                            value={editName}
+                            onChange={(e) => setEditName(e.target.value)}
+                            className="h-6 text-xs p-1 w-full"
+                            autoFocus
+                          />
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 px-2"
+                            onClick={() => handleNameSave(item.id)}
+                          >
+                            <Check className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div
+                        className="absolute top-2 left-2 right-8 z-10"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleNameEdit(item);
+                        }}
+                      >
+                        <div className="flex items-center gap-1 flex-wrap">
+                          <p className="font-medium text-sm font-body leading-tight text-left hover:text-primary transition-colors truncate">
+                            {getDisplayName(item)}
+                          </p>
+                          {item.isCustom && (
+                            <span className="text-[10px] text-primary font-medium bg-primary/10 px-1 rounded">
+                              Custom
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Top Right: Selection Indicator */}
                     <div className={cn(
-                      "absolute top-2 right-2 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all",
+                      "absolute top-2 right-2 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all z-10",
                       selected
                         ? "bg-primary border-primary"
                         : "border-muted-foreground/30 group-hover:border-primary/50"
@@ -176,92 +217,60 @@ const FoodItemSelector = ({
                       {selected && <Check className="w-3 h-3 text-primary-foreground" />}
                     </div>
 
-                    {editingNameId === item.id ? (
-                      <div className="flex items-center gap-1 pr-6" onClick={(e) => e.stopPropagation()}>
-                        <Input
-                          value={editName}
-                          onChange={(e) => setEditName(e.target.value)}
-                          className="h-6 text-xs p-1"
-                          autoFocus
-                        />
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-6 px-2"
-                          onClick={() => handleNameSave(item.id)}
-                        >
-                          <Check className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1 pr-6">
-                        <p className="font-medium text-sm font-body">{getDisplayName(item)}</p>
+                    {/* Bottom Left: Price Tag (Click to Edit) */}
+                    {editingId === item.id ? (
+                      <div className="absolute bottom-2 left-2 z-20" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center gap-1">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleNameEdit(item);
-                            }}
-                            className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-muted rounded"
+                          <span className="text-xs text-muted-foreground">₹</span>
+                          <Input
+                            type="number"
+                            value={editPrice}
+                            onChange={(e) => setEditPrice(Number(e.target.value))}
+                            className="h-6 w-16 text-xs p-1"
+                            autoFocus
+                            min="0"
+                          />
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 px-2"
+                            onClick={() => handlePriceSave(item.id)}
                           >
-                            <Edit2 className="w-3 h-3 text-muted-foreground hover:text-primary" />
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (item.isCustom) {
-                                onDeleteCustomItem(item.id);
-                              } else {
-                                onHideDefaultItem(item.id);
-                              }
-                            }}
-                            className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-destructive/10 rounded"
-                          >
-                            <Trash2 className="w-3 h-3 text-muted-foreground hover:text-destructive" />
-                          </button>
+                            <Check className="w-3 h-3" />
+                          </Button>
                         </div>
                       </div>
-                    )}
-
-                    {editingId === item.id ? (
-                      <div className="flex items-center gap-1 mt-1" onClick={(e) => e.stopPropagation()}>
-                        <span className="text-xs text-muted-foreground">₹</span>
-                        <Input
-                          type="number"
-                          value={editPrice}
-                          onChange={(e) => setEditPrice(Number(e.target.value))}
-                          className="h-6 w-16 text-xs p-1"
-                          autoFocus
-                          min="0"
-                        />
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-6 px-2"
-                          onClick={() => handlePriceSave(item.id)}
-                        >
-                          <Check className="w-3 h-3" />
-                        </Button>
-                      </div>
                     ) : (
-                      <div className="flex items-center gap-1 mt-1">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handlePriceEdit(item);
-                          }}
-                          className="text-xs text-muted-foreground hover:text-primary transition-colors"
-                        >
-                          {formatCurrency(displayPrice)}/plate
-                        </button>
+                      <div
+                        className="absolute bottom-2 left-2 z-10"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePriceEdit(item);
+                        }}
+                      >
+                        <span className="text-xs text-muted-foreground hover:text-primary transition-colors font-medium bg-background/50 px-1.5 py-0.5 rounded-md backdrop-blur-[2px] border border-transparent hover:border-border">
+                          {formatCurrency(displayPrice)}
+                        </span>
                       </div>
                     )}
 
-                    {item.isCustom && (
-                      <span className="absolute bottom-2 right-2 text-[10px] text-primary font-medium">
-                        Custom
-                      </span>
-                    )}
+                    {/* Bottom Right: Delete/Hide Option */}
+                    <div className="absolute bottom-2 right-2 z-10">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (item.isCustom) {
+                            onDeleteCustomItem(item.id);
+                          } else {
+                            onHideDefaultItem(item.id);
+                          }
+                        }}
+                        className="p-1.5 hover:bg-destructive/10 rounded-md transition-colors text-muted-foreground hover:text-destructive"
+                        title={item.isCustom ? "Delete Item" : "Hide Item"}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 );
               })}
@@ -322,7 +331,7 @@ const FoodItemSelector = ({
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </div >
   );
 };
 
