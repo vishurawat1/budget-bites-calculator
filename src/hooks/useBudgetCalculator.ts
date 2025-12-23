@@ -63,6 +63,8 @@ const initialState: BudgetState = {
     customCharges: [],
   },
   venueExpenses: [],
+  eventName: '',
+  eventDate: '',
   sweets: {
     guestCount: 100,
     selectedItems: [],
@@ -388,6 +390,14 @@ export const useBudgetCalculator = () => {
     }));
   }, []);
 
+  // Event details
+  const updateEventDetails = useCallback((updates: Partial<Pick<BudgetState, 'eventName' | 'eventDate'>>) => {
+    setState(prev => ({
+      ...prev,
+      ...updates,
+    }));
+  }, []);
+
   // Cost calculations
   const costBreakdown = useMemo((): CostBreakdown => {
     const dayCosts = state.days.map(day => {
@@ -468,6 +478,12 @@ export const useBudgetCalculator = () => {
       .slice(0, 3);
   }, [costBreakdown]);
 
+  const importAllData = useCallback((data: { state: BudgetState; customFoodItems: FoodItem[]; itemNameOverrides: Record<string, string> }) => {
+    if (data.state) setState(data.state);
+    if (data.customFoodItems) setCustomFoodItems(data.customFoodItems);
+    if (data.itemNameOverrides) setItemNameOverrides(data.itemNameOverrides);
+  }, []);
+
   return {
     state,
     customFoodItems,
@@ -498,5 +514,7 @@ export const useBudgetCalculator = () => {
     addKgSweet,
     removeKgSweet,
     updateKgSweet,
+    updateEventDetails,
+    importAllData,
   };
 };

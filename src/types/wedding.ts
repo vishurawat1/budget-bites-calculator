@@ -66,6 +66,8 @@ export interface BudgetState {
   budgetLimit: number;
   extraCharges: ExtraCharges;
   venueExpenses: VenueExpense[];
+  eventName: string;
+  eventDate: string;
   sweets: SweetsState;
   hiddenDefaultItemIds: string[];
 }
