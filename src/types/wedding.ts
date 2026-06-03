@@ -5,7 +5,8 @@ export type FoodCategory = 'breakfast' | 'lunch' | 'snack' | 'dinner' | 'sweet' 
 export interface FoodItem {
   id: string;
   name: string;
-  costPerPlate: number;
+  costPerPlate: number; // This will act as Selling Price
+  costPrice: number;    // This will act as Cost Price
   category: FoodCategory;
   isCustom?: boolean;
 }
@@ -52,6 +53,7 @@ export interface KgSweetItem {
   id: string;
   name: string;
   costPerKg: number;
+  costPricePerKg: number;
   weightKg: number;
 }
 
@@ -76,8 +78,10 @@ export interface MealCost {
   mealId: string;
   mealType: MealType;
   itemsCost: number;
+  itemsCostPrice: number;
   guestCount: number;
   totalCost: number;
+  totalCostPrice: number;
 }
 
 export interface DayCost {
@@ -85,6 +89,7 @@ export interface DayCost {
   dayName: string;
   meals: MealCost[];
   totalCost: number;
+  totalCostPrice: number;
   totalPlates: number;
 }
 
@@ -100,6 +105,7 @@ export interface CostBreakdown {
   venueExpensesTotal: number;
   sweetsCost: number;
   grandTotal: number;
+  grandTotalCostPrice: number;
   totalPlates: number;
   isOverBudget: boolean;
   budgetRemaining: number;

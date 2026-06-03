@@ -21,6 +21,7 @@ const mealLabels: Record<MealType, string> = {
   lunch: 'Lunch',
   snacks: 'Snacks',
   dinner: 'Dinner',
+  sweets: 'Sweets',
 };
 
 const Summary = ({ breakdown, budgetLimit }: SummaryProps) => {
@@ -44,11 +45,14 @@ const Summary = ({ breakdown, budgetLimit }: SummaryProps) => {
               <div key={day.dayId} className="p-4 bg-muted/30 rounded-lg">
                 <div className="flex justify-between items-center mb-3">
                   <h4 className="font-medium font-display">{day.dayName}</h4>
-                  <span className="font-bold text-lg">{formatCurrency(day.totalCost)}</span>
+                  <div className="text-right">
+                    <div className="font-bold text-lg">{formatCurrency(day.totalCost)}</div>
+                    <div className="text-xs text-muted-foreground italic">Cost: {formatCurrency(day.totalCostPrice)}</div>
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {day.meals.map((meal) => (
-                    <div 
+                    <div
                       key={meal.mealId}
                       className={cn(
                         "p-2 rounded-md text-center",
@@ -57,6 +61,9 @@ const Summary = ({ breakdown, budgetLimit }: SummaryProps) => {
                     >
                       <p className="text-xs text-muted-foreground">{mealLabels[meal.mealType]}</p>
                       <p className="font-medium text-sm">{formatCurrency(meal.totalCost)}</p>
+                      {meal.totalCost > 0 && (
+                        <p className="text-[10px] text-muted-foreground italic">Cost: {formatCurrency(meal.totalCostPrice)}</p>
+                      )}
                       {meal.guestCount > 0 && meal.totalCost > 0 && (
                         <p className="text-xs text-muted-foreground">{meal.guestCount} guests</p>
                       )}
@@ -77,21 +84,21 @@ const Summary = ({ breakdown, budgetLimit }: SummaryProps) => {
             </span>
             <span className="font-medium">{formatCurrency(breakdown.subtotal)}</span>
           </div>
-          
+
           {breakdown.extraCharges.gas > 0 && (
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Gas Charges</span>
               <span className="font-medium">{formatCurrency(breakdown.extraCharges.gas)}</span>
             </div>
           )}
-          
+
           {breakdown.extraCharges.staff > 0 && (
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Staff Charges</span>
               <span className="font-medium">{formatCurrency(breakdown.extraCharges.staff)}</span>
             </div>
           )}
-          
+
           {breakdown.extraCharges.wastage > 0 && (
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Wastage Buffer</span>
@@ -125,14 +132,19 @@ const Summary = ({ breakdown, budgetLimit }: SummaryProps) => {
               <IndianRupee className="h-5 w-5" />
               <span className="font-display font-semibold text-lg">Grand Total</span>
             </div>
-            <span className={cn(
-              "font-display font-bold text-2xl",
-              breakdown.isOverBudget ? "text-destructive" : "text-success"
-            )}>
-              {formatCurrency(breakdown.grandTotal)}
-            </span>
+            <div className="text-right">
+              <span className={cn(
+                "font-display font-bold text-2xl block",
+                breakdown.isOverBudget ? "text-destructive" : "text-success"
+              )}>
+                {formatCurrency(breakdown.grandTotal)}
+              </span>
+              <span className="text-xs text-muted-foreground italic">
+                Total Cost: {formatCurrency(breakdown.grandTotalCostPrice)}
+              </span>
+            </div>
           </div>
-          
+
           <div className="flex justify-between items-center mt-2 pt-2 border-t border-current/10">
             <span className="text-sm text-muted-foreground">Budget: {formatCurrency(budgetLimit)}</span>
             <div className="flex items-center gap-2">

@@ -1,5 +1,7 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { BudgetState, WeddingDay, Meal, FoodItem, SelectedFoodItem, ExtraCharges, CostBreakdown, MealType, VenueExpense, CustomExtraCharge, KgSweetItem } from '@/types/wedding';
+import * as api from '@/services/api';
+import { toast } from 'sonner';
 
 const generateId = () => Math.random().toString(36).substring(2, 9);
 
@@ -73,13 +75,96 @@ const initialState: BudgetState = {
   hiddenDefaultItemIds: [],
 };
 
-export const useBudgetCalculator = () => {
+import { useAuth } from '@clerk/clerk-react';
+
+export const useBudgetCalculator = (budgetId?: string) => {
+  const { getToken, userId } = useAuth();
   const [state, setState] = useState<BudgetState>(() => ({
     ...initialState,
     hiddenDefaultItemIds: loadHiddenItems(),
   }));
   const [customFoodItems, setCustomFoodItems] = useState<FoodItem[]>(loadCustomItems);
   const [itemNameOverrides, setItemNameOverrides] = useState<Record<string, string>>(loadItemNames);
+  const [masterItems, setMasterItems] = useState<FoodItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Load from backend on mount or when budgetId changes
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setIsLoading(true);
+        const masterData = await api.getMasterItems();
+        if (masterData && masterData.length > 0) {
+          setMasterItems(masterData);
+        }
+
+        if (budgetId && userId) {
+          const token = await getToken();
+          if (!token) throw new Error("No auth token");
+          const budgetData = await api.getBudget(budgetId, token);
+          if (budgetData) {
+            // Only overwrite if the state is not completely empty (i.e., not a newly created budget)
+            if (budgetData.state && Object.keys(budgetData.state).length > 0) {
+                setState(budgetData.state);
+            }
+            if (budgetData.customFoodItems && budgetData.customFoodItems.length > 0) {
+                setCustomFoodItems(budgetData.customFoodItems);
+            }
+            if (budgetData.itemNameOverrides && Object.keys(budgetData.itemNameOverrides).length > 0) {
+                setItemNameOverrides(budgetData.itemNameOverrides);
+            }
+            toast.success('Budget loaded from MongoDB');
+          }
+        } else if (!budgetId) {
+            // Reset to defaults if no ID provided
+            setState({
+              ...initialState,
+              hiddenDefaultItemIds: loadHiddenItems(),
+            });
+            setCustomFoodItems(loadCustomItems());
+            setItemNameOverrides(loadItemNames());
+        }
+      } catch (error) {
+        console.error('Error fetching budget:', error);
+        toast.error('Failed to load budget from MongoDB. Using local storage.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (userId || !budgetId) {
+       fetchData();
+    }
+  }, [budgetId, userId, getToken]);
+
+  const saveToBackend = useCallback(async () => {
+    if (!userId) {
+      toast.error('Please log in to save your budget.');
+      return;
+    }
+    if (!budgetId) {
+      toast.error('Cannot save: No budget selected.');
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+      const token = await getToken();
+      if (!token) throw new Error("No auth token");
+      await api.updateBudget(budgetId, token, {
+        state,
+        customFoodItems,
+        itemNameOverrides,
+      });
+      toast.success('Budget saved to MongoDB');
+    } catch (error) {
+      console.error('Error saving budget:', error);
+      toast.error('Failed to save budget to MongoDB');
+    } finally {
+      setIsSaving(false);
+    }
+  }, [state, customFoodItems, itemNameOverrides, userId, budgetId, getToken]);
 
   // Persist custom items to localStorage
   useEffect(() => {
@@ -323,11 +408,12 @@ export const useBudgetCalculator = () => {
   }, []);
 
   // Kg Sweets operations
-  const addKgSweet = useCallback((name: string, costPerKg: number, weightKg: number) => {
+  const addKgSweet = useCallback((name: string, costPerKg: number, weightKg: number, costPricePerKg: number = 0) => {
     const newItem: KgSweetItem = {
       id: generateId(),
       name,
       costPerKg,
+      costPricePerKg,
       weightKg,
     };
     setState(prev => ({
@@ -403,18 +489,23 @@ export const useBudgetCalculator = () => {
     const dayCosts = state.days.map(day => {
       const mealCosts = day.meals.map(meal => {
         const itemsCost = meal.selectedItems.reduce((sum, item) => sum + item.costPerPlate, 0);
+        const itemsCostPrice = meal.selectedItems.reduce((sum, item) => sum + (item.costPrice || 0), 0);
         const totalCost = itemsCost * meal.guestCount;
+        const totalCostPrice = itemsCostPrice * meal.guestCount;
 
         return {
           mealId: meal.id,
           mealType: meal.type,
           itemsCost,
+          itemsCostPrice,
           guestCount: meal.guestCount,
           totalCost,
+          totalCostPrice,
         };
       });
 
       const totalCost = mealCosts.reduce((sum, m) => sum + m.totalCost, 0);
+      const totalCostPrice = mealCosts.reduce((sum, m) => sum + m.totalCostPrice, 0);
       const totalPlates = mealCosts.reduce((sum, m) => sum + m.guestCount, 0);
 
       return {
@@ -422,6 +513,7 @@ export const useBudgetCalculator = () => {
         dayName: day.name,
         meals: mealCosts,
         totalCost,
+        totalCostPrice,
         totalPlates,
       };
     });
@@ -439,12 +531,20 @@ export const useBudgetCalculator = () => {
     const venueExpensesTotal = state.venueExpenses.reduce((sum, exp) => sum + exp.amount, 0);
 
     // Sweets calculation
-    const sweetsPerPlate = state.sweets.selectedItems.reduce((sum, item) => sum + item.costPerPlate, 0);
-    const plateSweetsCost = sweetsPerPlate * state.sweets.guestCount;
+    // Per-plate sweets have been removed from UI, so we only calculate kgSweets
     const kgSweetsCost = state.sweets.kgSweets.reduce((sum, item) => sum + (item.costPerKg * item.weightKg), 0);
-    const sweetsCost = plateSweetsCost + kgSweetsCost;
+    const kgSweetsCostPrice = state.sweets.kgSweets.reduce((sum, item) => sum + ((item.costPricePerKg || 0) * item.weightKg), 0);
+
+    const sweetsCost = kgSweetsCost;
+    const sweetsCostPrice = kgSweetsCostPrice;
 
     const grandTotal = subtotal + extraTotal + venueExpensesTotal + sweetsCost;
+
+    // grandTotalCostPrice should include subtotal cost price + extra charges + venue expenses + sweets cost price
+    // Note: Extra charges and venue expenses are assumed to be "cost" as well as "selling" 
+    // unless specified otherwise. We'll add them to both for now.
+    const totalCostPriceSubtotal = dayCosts.reduce((sum, d) => sum + d.totalCostPrice, 0);
+    const grandTotalCostPrice = totalCostPriceSubtotal + extraTotal + venueExpensesTotal + sweetsCostPrice;
 
     return {
       days: dayCosts,
@@ -453,6 +553,7 @@ export const useBudgetCalculator = () => {
       venueExpensesTotal,
       sweetsCost,
       grandTotal,
+      grandTotalCostPrice,
       totalPlates,
       isOverBudget: grandTotal > state.budgetLimit,
       budgetRemaining: state.budgetLimit - grandTotal,
@@ -496,14 +597,12 @@ export const useBudgetCalculator = () => {
     toggleFoodItem,
     updateItemPrice,
     updateItemName,
-    addCustomFoodItem,
     updateBudgetLimit,
     updateExtraCharges,
     addVenueExpense,
     updateVenueExpense,
     removeVenueExpense,
     getOverspendingMeals,
-    deleteCustomFoodItem,
     hideDefaultItem,
     hiddenDefaultItemIds: state.hiddenDefaultItemIds,
     addCustomExtraCharge,
@@ -516,5 +615,9 @@ export const useBudgetCalculator = () => {
     updateKgSweet,
     updateEventDetails,
     importAllData,
+    saveToBackend,
+    isLoading,
+    isSaving,
+    masterItems,
   };
 };

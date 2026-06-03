@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Users, ChevronDown, ChevronUp } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -10,7 +11,7 @@ import { cn } from '@/lib/utils';
 interface SweetsSectionProps {
     sweets: SweetsState;
     sweetsCost: number;
-    onAddKgSweet: (name: string, costPerKg: number, weightKg: number) => void;
+    onAddKgSweet: (name: string, costPerKg: number, weightKg: number, costPricePerKg?: number) => void;
     onRemoveKgSweet: (id: string) => void;
 }
 
@@ -73,17 +74,26 @@ const SweetsSection = ({
 
                         {/* Add New Kg Sweet */}
                         <div className="grid grid-cols-12 gap-2 mb-4">
-                            <div className="col-span-5">
+                            <div className="col-span-4">
                                 <Input
                                     placeholder="Item Name"
                                     id="new-kg-name"
                                 />
                             </div>
-                            <div className="col-span-3">
+                            <div className="col-span-2">
                                 <Input
                                     type="number"
-                                    placeholder="Rate/Kg"
+                                    placeholder="Rate"
                                     id="new-kg-rate"
+                                    title="Selling Rate per Kg"
+                                />
+                            </div>
+                            <div className="col-span-2">
+                                <Input
+                                    type="number"
+                                    placeholder="Cost"
+                                    id="new-kg-cost-rate"
+                                    title="Cost Rate per Kg"
                                 />
                             </div>
                             <div className="col-span-2">
@@ -99,12 +109,27 @@ const SweetsSection = ({
                                     onClick={() => {
                                         const nameInput = document.getElementById('new-kg-name') as HTMLInputElement;
                                         const rateInput = document.getElementById('new-kg-rate') as HTMLInputElement;
+                                        const costRateInput = document.getElementById('new-kg-cost-rate') as HTMLInputElement;
                                         const weightInput = document.getElementById('new-kg-weight') as HTMLInputElement;
 
-                                        if (nameInput.value && rateInput.value && weightInput.value) {
-                                            onAddKgSweet(nameInput.value, Number(rateInput.value), Number(weightInput.value));
+                                        const name = nameInput.value;
+                                        const rate = Number(rateInput.value);
+                                        const costRate = Number(costRateInput.value);
+                                        const weight = Number(weightInput.value);
+
+                                        if (name && rateInput.value && weightInput.value) {
+                                            if (rate < 0 || costRate < 0 || weight < 0) {
+                                                toast.error('Values cannot be negative');
+                                                return;
+                                            }
+                                            if (costRate > rate) {
+                                                toast.error('Cost Price cannot be greater than Selling Price');
+                                                return;
+                                            }
+                                            onAddKgSweet(name, rate, weight, costRate);
                                             nameInput.value = '';
                                             rateInput.value = '';
+                                            costRateInput.value = '';
                                             weightInput.value = '';
                                         }
                                     }}
@@ -121,10 +146,16 @@ const SweetsSection = ({
                                     <div key={item.id} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg text-sm">
                                         <div className="flex-1 font-medium">{item.name}</div>
                                         <div className="flex items-center gap-4 text-muted-foreground">
-                                            <span>{item.weightKg} kg × {formatCurrency(item.costPerKg)}</span>
-                                            <span className="font-bold text-foreground w-20 text-right">
-                                                {formatCurrency(item.weightKg * item.costPerKg)}
-                                            </span>
+                                            <div className="text-right">
+                                                <span>{item.weightKg} kg × {formatCurrency(item.costPerKg)}</span>
+                                                <div className="text-[10px] italic">Cost: {formatCurrency(item.costPricePerKg || 0)}/kg</div>
+                                            </div>
+                                            <div className="text-right w-24">
+                                                <span className="font-bold text-foreground">
+                                                    {formatCurrency(item.weightKg * item.costPerKg)}
+                                                </span>
+                                                <div className="text-[10px] italic">Total Cost: {formatCurrency(item.weightKg * (item.costPricePerKg || 0))}</div>
+                                            </div>
                                             <Button
                                                 variant="ghost"
                                                 size="icon"

@@ -1,4 +1,5 @@
-import { Plus, Calendar } from 'lucide-react';
+import { Plus, Calendar, ArrowLeft } from 'lucide-react';
+import { useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,6 +16,7 @@ import DataManagement from '@/components/DataManagement';
 import { useBudgetCalculator } from '@/hooks/useBudgetCalculator';
 
 const Index = () => {
+  const { id } = useParams<{ id: string }>();
   const {
     state,
     customFoodItems,
@@ -27,14 +29,12 @@ const Index = () => {
     toggleFoodItem,
     updateItemPrice,
     updateItemName,
-    addCustomFoodItem,
     updateBudgetLimit,
     updateExtraCharges,
     addVenueExpense,
     updateVenueExpense,
     removeVenueExpense,
     getOverspendingMeals,
-    deleteCustomFoodItem,
     hideDefaultItem,
     hiddenDefaultItemIds,
     addCustomExtraCharge,
@@ -46,7 +46,10 @@ const Index = () => {
     removeKgSweet,
     updateEventDetails,
     importAllData,
-  } = useBudgetCalculator();
+    saveToBackend,
+    isSaving,
+    masterItems,
+  } = useBudgetCalculator(id);
 
   const overspendingMeals = getOverspendingMeals();
   const overspendingMealIds = overspendingMeals.map(m => m.meal.mealId);
@@ -58,6 +61,8 @@ const Index = () => {
         customFoodItems={customFoodItems}
         itemNameOverrides={itemNameOverrides}
         onImport={importAllData}
+        onSave={saveToBackend}
+        isSaving={isSaving}
       />
       <BudgetOverview
         breakdown={costBreakdown}
@@ -85,6 +90,18 @@ const Index = () => {
 
         {/* Name and Date Section */}
         <section>
+          <div className="flex justify-between items-center mb-4 bg-card p-4 rounded-xl shadow-sm border border-border">
+            <div className="flex items-center gap-4">
+              <Button 
+                variant="outline" 
+                onClick={() => window.location.href = '/'}
+                className="gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back to Dashboard
+              </Button>
+            </div>
+          </div>
           <Card className="border-primary/20">
             <CardHeader className="bg-primary/5 border-b border-primary/10">
               <div className="flex items-center gap-3">
@@ -164,10 +181,9 @@ const Index = () => {
                   onToggleItem={(mealId, item) => toggleFoodItem(day.id, mealId, item)}
                   onUpdateItemPrice={(mealId, itemId, price) => updateItemPrice(day.id, mealId, itemId, price)}
                   onUpdateItemName={updateItemName}
-                  onAddCustomItem={addCustomFoodItem}
-                  onDeleteCustomItem={deleteCustomFoodItem}
                   onHideDefaultItem={hideDefaultItem}
                   hiddenDefaultItemIds={hiddenDefaultItemIds}
+                  masterItems={masterItems}
                 />
               );
             })}

@@ -39,6 +39,7 @@ const BudgetOverview = ({ breakdown, budgetLimit, onBudgetChange }: BudgetOvervi
                   )}>
                     {formatCurrency(breakdown.grandTotal)}
                   </p>
+                  <p className="text-[10px] text-muted-foreground italic">Cost: {formatCurrency(breakdown.grandTotalCostPrice)}</p>
                 </div>
                 {breakdown.isOverBudget ? (
                   <AlertTriangle className="h-8 w-8 text-destructive animate-pulse-soft" />
@@ -58,7 +59,10 @@ const BudgetOverview = ({ breakdown, budgetLimit, onBudgetChange }: BudgetOvervi
                 <input
                   type="number"
                   value={budgetLimit}
-                  onChange={(e) => onBudgetChange(Number(e.target.value))}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    if (val >= 0) onBudgetChange(val);
+                  }}
                   className="w-full pl-4 text-xl font-display font-bold bg-transparent border-none focus:outline-none focus:ring-0"
                 />
               </div>

@@ -17,10 +17,9 @@ interface MealCardProps {
   onToggleItem: (item: FoodItem) => void;
   onUpdateItemPrice: (itemId: string, price: number) => void;
   onUpdateItemName: (itemId: string, name: string) => void;
-  onAddCustomItem: (item: Omit<FoodItem, 'id' | 'isCustom'>) => FoodItem;
-  onDeleteCustomItem: (itemId: string) => void;
   onHideDefaultItem: (itemId: string) => void;
   hiddenDefaultItemIds: string[];
+  masterItems?: FoodItem[];
 }
 
 const mealLabels: Record<MealType, string> = {
@@ -57,10 +56,9 @@ const MealCard = ({
   onToggleItem,
   onUpdateItemPrice,
   onUpdateItemName,
-  onAddCustomItem,
-  onDeleteCustomItem,
   onHideDefaultItem,
   hiddenDefaultItemIds,
+  masterItems,
 }: MealCardProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -139,10 +137,9 @@ const MealCard = ({
               onToggleItem={onToggleItem}
               onUpdatePrice={onUpdateItemPrice}
               onUpdateName={onUpdateItemName}
-              onAddCustomItem={onAddCustomItem}
-              onDeleteCustomItem={onDeleteCustomItem}
               onHideDefaultItem={onHideDefaultItem}
               hiddenDefaultItemIds={hiddenDefaultItemIds}
+              masterItems={masterItems}
             />
           </div>
 

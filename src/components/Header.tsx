@@ -1,12 +1,17 @@
-import { Heart } from 'lucide-react';
+import { Heart, Save, Loader2, Settings } from 'lucide-react';
+import { Button } from './ui/button';
+import { Link } from 'react-router-dom';
 import DataManagement from './DataManagement';
 import { BudgetState, FoodItem } from '@/types/wedding';
+import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/clerk-react";
 
 interface HeaderProps {
   state?: BudgetState;
   customFoodItems?: FoodItem[];
   itemNameOverrides?: Record<string, string>;
   onImport?: (data: { state: BudgetState; customFoodItems: FoodItem[]; itemNameOverrides: Record<string, string> }) => void;
+  onSave?: () => void;
+  isSaving?: boolean;
 }
 
 const Header = ({
@@ -14,6 +19,8 @@ const Header = ({
   customFoodItems,
   itemNameOverrides,
   onImport,
+  onSave,
+  isSaving,
 }: HeaderProps) => {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-card/80 backdrop-blur-md">
@@ -40,6 +47,37 @@ const Header = ({
               onImport={onImport}
             />
           )}
+          {onSave && (
+            <SignedIn>
+              <Button
+                onClick={onSave}
+                disabled={isSaving}
+                variant="outline"
+                size="sm"
+                className="gap-2"
+              >
+                {isSaving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
+                <span className="hidden sm:inline">Save to DB</span>
+              </Button>
+            </SignedIn>
+          )}
+          <SignedIn>
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/admin">
+                <Settings className="h-4 w-4" />
+              </Link>
+            </Button>
+            <UserButton />
+          </SignedIn>
+          <SignedOut>
+            <SignInButton mode="modal">
+              <Button variant="outline" size="sm">Sign In</Button>
+            </SignInButton>
+          </SignedOut>
           <span className="hidden lg:inline-block text-sm text-muted-foreground ml-2">
             Plan your perfect celebration
           </span>
