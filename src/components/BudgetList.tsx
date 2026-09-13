@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { Plus, Calendar, Trash2, FileText } from 'lucide-react';
+import { Plus, Calendar, Trash2, FileText, ArrowLeft, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { getBudgets, createBudget, deleteBudget } from '@/services/api';
 import { toast } from 'sonner';
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth, UserButton } from '@clerk/clerk-react';
+import { Link } from 'react-router-dom';
 
 interface BudgetSummary {
     _id: string;
@@ -92,17 +93,32 @@ const BudgetList = ({ onSelectBudget }: BudgetListProps) => {
     };
 
     return (
-        <div className="min-h-screen bg-background">
-            <header className="sticky top-0 z-50 w-full border-b bg-card/80 backdrop-blur-md">
+        <div className="min-h-screen bg-background text-foreground">
+            <header className="sticky top-0 z-50 w-full border-b border-amber-500/20 bg-background/85 backdrop-blur-xl">
                 <div className="container flex h-16 items-center justify-between">
-                    <div>
-                        <h1 className="font-display text-3xl font-bold">Budget Calculator</h1>
-                        <p className="text-sm text-muted-foreground">Manage your event budgets</p>
+                    <div className="flex items-center gap-3">
+                        <Button variant="ghost" size="icon" asChild className="h-9 w-9 text-muted-foreground hover:text-foreground">
+                            <Link to="/">
+                                <ArrowLeft className="h-4 w-4" />
+                            </Link>
+                        </Button>
+                        <div className="flex items-center gap-2.5">
+                            <div className="h-8 w-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
+                                <Sparkles className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight">Banquet Hall Budgets</h1>
+                                <p className="text-xs text-muted-foreground font-body">Manage your saved event budgets & client proposals</p>
+                            </div>
+                        </div>
                     </div>
-                    <Button onClick={handleNewBudget} className="gap-2">
-                        <Plus className="h-4 w-4" />
-                        New Budget
-                    </Button>
+                    <div className="flex items-center gap-3">
+                        <Button onClick={handleNewBudget} className="gap-2 gradient-primary text-primary-foreground font-semibold shadow-gold-glow text-xs sm:text-sm">
+                            <Plus className="h-4 w-4" />
+                            <span>New Banquet Budget</span>
+                        </Button>
+                        <UserButton />
+                    </div>
                 </div>
             </header>
 
@@ -122,20 +138,22 @@ const BudgetList = ({ onSelectBudget }: BudgetListProps) => {
                         </Button>
                     </div>
                 ) : (
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
                         {budgets.map((budget) => (
                             <Card
                                 key={budget._id}
-                                className="cursor-pointer hover:border-primary transition-colors"
+                                className="cursor-pointer glass-card hover:border-amber-500/60 hover:shadow-gold-glow transition-all duration-300 group rounded-2xl"
                                 onClick={() => onSelectBudget(budget._id)}
                             >
-                                <CardHeader>
-                                    <CardTitle className="flex items-center justify-between">
-                                        <span className="truncate">{budget.eventName || 'Untitled Budget'}</span>
+                                <CardHeader className="pb-3">
+                                    <CardTitle className="flex items-center justify-between gap-2">
+                                        <span className="truncate font-display text-xl font-bold group-hover:text-amber-500 transition-colors">
+                                            {budget.eventName || 'Untitled Banquet Budget'}
+                                        </span>
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="h-8 w-8 text-destructive hover:text-destructive"
+                                            className="h-8 w-8 text-muted-foreground hover:text-destructive shrink-0"
                                             onClick={(e) => handleDelete(budget._id, e)}
                                         >
                                             <Trash2 className="h-4 w-4" />
@@ -143,12 +161,12 @@ const BudgetList = ({ onSelectBudget }: BudgetListProps) => {
                                     </CardTitle>
                                 </CardHeader>
                                 <CardContent>
-                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                        <Calendar className="h-4 w-4" />
+                                    <div className="flex items-center gap-2 text-xs text-muted-foreground font-body">
+                                        <Calendar className="h-3.5 w-3.5 text-amber-500" />
                                         <span>{formatDate(budget.eventDate)}</span>
                                     </div>
-                                    <p className="text-xs text-muted-foreground mt-2">
-                                        Last updated: {formatDate(budget.updatedAt)}
+                                    <p className="text-[11px] text-muted-foreground/70 mt-3 font-body">
+                                        Last modified: {formatDate(budget.updatedAt)}
                                     </p>
                                 </CardContent>
                             </Card>
