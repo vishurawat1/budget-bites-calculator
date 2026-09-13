@@ -22,18 +22,21 @@ export const getBudget = async (id: string, token: string) => {
     return response.data;
 };
 
-export const createBudget = async (token: string, data: Partial<{ state: BudgetState; customFoodItems: FoodItem[]; itemNameOverrides: Record<string, string> }>) => {
+export interface BudgetData {
+    name?: string;
+    state: BudgetState;
+    customFoodItems: FoodItem[];
+    itemNameOverrides: Record<string, string>;
+}
+
+export const createBudget = async (token: string, data: Partial<BudgetData>) => {
     const response = await api.post('/budgets', data, {
         headers: { Authorization: `Bearer ${token}` }
     });
     return response.data;
 };
 
-export const updateBudget = async (id: string, token: string, data: {
-    state: BudgetState;
-    customFoodItems: FoodItem[];
-    itemNameOverrides: Record<string, string>;
-}) => {
+export const updateBudget = async (id: string, token: string, data: BudgetData) => {
     const response = await api.put(`/budgets/${id}`, data, {
         headers: { Authorization: `Bearer ${token}` }
     });
